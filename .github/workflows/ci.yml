@@ -49,6 +49,12 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     - uses: dtolnay/rust-toolchain@stable
+    - name: Apply database migrations
+      env:
+        DATABASE_URL: postgres://postgres:postgres@localhost:5432/accesspilot
+      run: |
+        command -v psql >/dev/null 2>&1 || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+        psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f crates/ap-store/migrations/20261103000001_initial_schema.sql
     - name: Run tests
       env:
         DATABASE_URL: postgres://postgres:postgres@localhost:5432/accesspilot
