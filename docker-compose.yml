@@ -11,12 +11,33 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./crates/ap-store/migrations:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d accesspilot"]
       interval: 3s
       timeout: 3s
       retries: 5
 
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: accesspilot-gateway
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/accesspilot
+      PORT: 8080
+      RUST_LOG: info
+      HYPERSWITCH_BASE_URL: ${HYPERSWITCH_BASE_URL:-https://sandbox.hyperswitch.io}
+      HYPERSWITCH_API_KEY: ${HYPERSWITCH_API_KEY:-}
+      HYPERSWITCH_WEBHOOK_SECRET: ${HYPERSWITCH_WEBHOOK_SECRET:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+
 volumes:
   pgdata:
-

@@ -1,0 +1,7 @@
+.git/
+.cargo/
+target/
+pgdata/
+.env
+*.pdb
+*.exe
