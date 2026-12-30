@@ -54,6 +54,7 @@ pub struct PolicyReq {
 
 pub fn create_router(state: AppState) -> Router {
     Router::new()
+        .route("/health", get(|| async { "OK" }))
         .route("/", get(serve_dashboard))
         .route("/dashboard", get(serve_dashboard))
         .route("/v1/tasks", post(create_task))
@@ -83,7 +84,7 @@ pub fn create_router(state: AppState) -> Router {
 async fn serve_dashboard() -> Html<String> {
     match tokio::fs::read_to_string("dashboard/index.html").await {
         Ok(content) => Html(content),
-        Err(_) => Html("<h1>AccessPilot Dashboard</h1><p>index.html not found</p>".to_string()),
+        Err(_) => Html(include_str!("../../../dashboard/index.html").to_string()),
     }
 }
 
