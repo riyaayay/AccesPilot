@@ -1,6 +1,7 @@
 target/
 /target
 /cargo-target
+.cargo/config.toml
 *.pdb
 *.exe
 .env
